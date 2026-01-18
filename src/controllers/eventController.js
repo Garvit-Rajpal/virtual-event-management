@@ -76,7 +76,8 @@ exports.registerForEvent= async(req,res,next)=>{
         console.log("Event ID:", eventId);
         const userId = req.user.id;
         const role = req.body.role || 'attendee';
-        const updatedEvent = await eventService.registerParticipant(eventId,userId,role);
+        const email = req.user.email;
+        const updatedEvent = await eventService.registerParticipant(eventId,userId,role,email);
         return res.status(200).send({
             message: "User registered for event successfully",
             success: true,

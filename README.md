@@ -21,6 +21,12 @@ A comprehensive Node.js/Express-based REST API for managing virtual and in-perso
 - **Register for Events** - Users can register as attendees for events
 - **Prevent Duplicates** - Automatic validation to prevent duplicate registrations
 - **Role Management** - Support for organizer and attendee roles
+- **Email Notifications** - Automatic confirmation emails sent upon successful registration
+
+### Email Notifications
+- **Event Registration Confirmation** - Sends confirmation email when users register for events
+- **Nodemailer Integration** - Uses Nodemailer with Gmail SMTP for reliable email delivery
+- **HTML Email Templates** - Formatted HTML emails with event details
 
 ### Security Features
 - **JWT Authentication** - Secure token-based authentication (24-hour expiry)
@@ -35,6 +41,7 @@ A comprehensive Node.js/Express-based REST API for managing virtual and in-perso
 - **Database**: MongoDB with Mongoose ODM
 - **Authentication**: JWT (jsonwebtoken)
 - **Password Hashing**: bcrypt
+- **Email Service**: Nodemailer (Gmail SMTP)
 - **Testing**: Jest + Supertest
 - **Environment**: dotenv
 
@@ -83,9 +90,18 @@ JWT_EXPIRY=24h
 # Bcrypt Configuration
 SALT_ROUNDS=10
 
+# Email Configuration (Nodemailer - Gmail)
+EMAIL_USER=your_gmail_address@gmail.com
+EMAIL_PASS=your_app_password_or_gmail_password
+
 # Logging
 LOG_LEVEL=info
 ```
+
+**Note**: For Gmail SMTP, you may need to:
+1. Enable "Less secure app access" or
+2. Generate an "App Password" if you have 2-factor authentication enabled
+See [Gmail SMTP Setup Guide](https://support.google.com/accounts/answer/185833)
 
 5. **Start MongoDB**
 ```bash
@@ -331,6 +347,8 @@ Success Response (200):
       {
         "user": "507f1f77bcf86cd799439011",
         "role": "organizer"
+
+Note: A confirmation email with event details will be automatically sent to the registered user's email address.
       },
       {
         "user": "507f1f77bcf86cd799439012",
@@ -389,7 +407,8 @@ virtual-event-management/
 │   ├── app.js                 # Express app configuration
 │   ├── index.js               # Server entry point
 │   ├── config/
-│   │   └── index.js           # Configuration management
+│   │   ├── index.js           # Configuration management
+│   │   └── mailer.js          # Nodemailer configuration for email service
 │   ├── controllers/           # Route handlers
 │   │   ├── userController.js
 │   │   └── eventController.js
@@ -456,7 +475,18 @@ curl -X POST http://localhost:5000/api/v1/events \
   }'
 ```
 
-### Get All Events
+###
+
+### Register for Event (Replace TOKEN and EVENT_ID)
+```bash
+curl -X POST http://localhost:5000/api/v1/events/EVENT_ID/register \
+  -H "Authorization: Bearer TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "role": "attendee"
+  }'
+# This will automatically send a confirmation email to the registered user
+``` Get All Events
 ```bash
 curl http://localhost:5000/api/v1/events
 ```

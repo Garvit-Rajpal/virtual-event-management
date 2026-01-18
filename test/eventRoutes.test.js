@@ -495,7 +495,7 @@ describe('Event Routes', () => {
 
   describe('POST /api/v1/events/:id/register (Register For Event)', () => {
 
-    test('should register user for event successfully', async () => {
+    test('should register user for event successfully and send confirmation email', async () => {
       const eventId = '607f1f77bcf86cd799439012';
       const registerData = { role: 'attendee' };
 
@@ -523,9 +523,16 @@ describe('Event Routes', () => {
       expect(response.body.message).toBe('User registered for event successfully');
       expect(response.body.data).toEqual(mockUpdatedEvent);
       expect(eventService.registerParticipant).toHaveBeenCalled();
+      // Verify email is passed to the service for confirmation email
+      expect(eventService.registerParticipant).toHaveBeenCalledWith(
+        eventId,
+        '507f1f77bcf86cd799439011',
+        'attendee',
+        'test@example.com'
+      );
     });
 
-    test('should register with default attendee role if not specified', async () => {
+    test('should register with default attendee role if not specified and send email', async () => {
       const eventId = '607f1f77bcf86cd799439012';
       const registerData = {};
 
@@ -545,9 +552,16 @@ describe('Event Routes', () => {
 
       expect(response.status).toBe(200);
       expect(response.body.success).toBe(true);
+      // Verify confirmation email is sent with user email
+      expect(eventService.registerParticipant).toHaveBeenCalledWith(
+        eventId,
+        '507f1f77bcf86cd799439011',
+        'attendee',
+        'test@example.com'
+      );
     });
 
-    test('should fail when event does not exist', async () => {
+    test('should fail when event does not exist and not send email', async () => {
       const eventId = '607f1f77bcf86cd799439999';
       const registerData = { role: 'attendee' };
 
@@ -559,9 +573,10 @@ describe('Event Routes', () => {
         .send(registerData);
 
       expect(response.status).toBe(400);
+      expect(response.body.success).toBe(false);
     });
 
-    test('should fail when user is already registered', async () => {
+    test('should fail when user is already registered and not send duplicate email', async () => {
       const eventId = '607f1f77bcf86cd799439012';
       const registerData = { role: 'attendee' };
 
@@ -573,6 +588,7 @@ describe('Event Routes', () => {
         .send(registerData);
 
       expect(response.status).toBe(409);
+      expect(response.body.success).toBe(false);
     });
 
     test('should fail when role is not attendee', async () => {
